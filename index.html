@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WallVibe</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#111;color:#fff}
+header{background:#000;padding:16px;text-align:center;font-size:24px;font-weight:bold;color:#ff7a00;position:sticky;top:0}
+.hero{padding:40px 16px;text-align:center;background:#2b1a0a}
+.hero h1{font-size:26px;margin-bottom:8px}
+h2{padding:20px 16px 8px;color:#ff7a00}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:12px 16px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}}
+.card{background:#1d1d1d;border-radius:12px;overflow:hidden;cursor:pointer;border:1px solid #2a2a2a}
+.card img{width:100%;height:150px;object-fit:cover;background:#333;display:block}
+.info{padding:10px;text-align:center}
+.price{color:#ff7a00;font-weight:bold}
+.page{display:none}
+.page.active{display:block}
+.back{display:inline-block;margin:14px 16px 0;color:#ff7a00;cursor:pointer}
+.detail{padding:16px;text-align:center}
+.detail img{width:100%;max-width:420px;border-radius:12px;background:#333}
+.detail h3{margin:12px 0 4px;font-size:22px}
+.contact{margin:24px 16px;padding:20px;background:#1d1d1d;border-radius:12px;text-align:center}
+.contact a{display:inline-block;margin-top:10px;padding:12px 22px;background:#25d366;color:#000;font-weight:bold;border-radius:30px;text-decoration:none}
+footer{text-align:center;padding:20px;color:#777;font-size:13px}
+</style>
+</head>
+<body>
+<header>WallVibe</header>
+
+<div id="home" class="page active">
+  <div class="hero">
+    <h1>Your favourite art, perfectly framed</h1>
+    <p>Every frame just ₹200</p>
+  </div>
+  <h2>Our Collections</h2>
+  <div class="grid" id="collections"></div>
+</div>
+
+<div id="collection" class="page">
+  <span class="back" onclick="showPage('home')">← Back to home</span>
+  <h2 id="collectionTitle"></h2>
+  <div class="grid" id="frames"></div>
+</div>
+
+<div id="detail" class="page">
+  <span class="back" id="backBtn">← Back</span>
+  <div class="detail">
+    <img id="detailImg" src="" alt="">
+    <h3 id="detailName"></h3>
+    <p class="price" id="detailPrice"></p>
+  </div>
+  <div class="contact">
+    <h3>Contact us to order</h3>
+    <p id="phoneText"></p>
+    <a id="waLink" href="#">Chat on WhatsApp</a>
+  </div>
+</div>
+
+<footer>© WallVibe</footer>
+
+<script>
+// ===== CHANGE THESE =====
+const PHONE = "919800000000"; // apna number, 91 ke saath, bina plus ke
+const PRICE = 200;
+const collections = {
+  "Cars": [
+    {name:"Sports Car 1", img:"cars1.jpg"},
+    {name:"Sports Car 2", img:"cars2.jpg"}
+  ],
+  "Office Work": [
+    {name:"Office Desk 1", img:"office1.jpg"},
+    {name:"Office Desk 2", img:"office2.jpg"}
+  ],
+  "Nature": [
+    {name:"Mountain 1", img:"nature1.jpg"},
+    {name:"Forest 1", img:"nature2.jpg"}
+  ],
+  "Anime": [
+    {name:"Anime 1", img:"anime1.jpg"},
+    {name:"Anime 2", img:"anime2.jpg"}
+  ]
+};
+// ========================
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function openCollection(name){
+  document.getElementById('collectionTitle').textContent = name + ' Collection';
+  const box = document.getElementById('frames');
+  box.innerHTML = '';
+  collections[name].forEach(f=>{
+    const c = document.createElement('div');
+    c.className = 'card';
+    c.innerHTML = '<img src="'+f.img+'" alt="'+f.name+'"><div class="info">'+f.name+'<br><span class="price">₹'+PRICE+'</span></div>';
+    c.onclick = ()=>openDetail(name,f);
+    box.appendChild(c);
+  });
+  showPage('collection');
+}
+
+function openDetail(col,f){
+  document.getElementById('detailImg').src = f.img;
+  document.getElementById('detailName').textContent = f.name;
+  document.getElementById('detailPrice').textContent = '₹' + PRICE;
+  document.getElementById('phoneText').textContent = 'Call or WhatsApp: +' + PHONE;
+  const msg = encodeURIComponent('Hi, I want to order: ' + f.name);
+  document.getElementById('waLink').href = 'https://wa.me/' + PHONE + '?text=' + msg;
+  document.getElementById('backBtn').onclick = ()=>openCollection(col);
+  showPage('detail');
+}
+
+const home = document.getElementById('collections');
+Object.keys(collections).forEach(name=>{
+  const first = collections[name][0];
+  const c = document.createElement('div');
+  c.className = 'card';
+  c.innerHTML = '<img src="'+first.img+'" alt="'+name+'"><div class="info">'+name+'</div>';
+  c.onclick = ()=>openCollection(name);
+  home.appendChild(c);
+});
+</script>
+</body>
+</html>
